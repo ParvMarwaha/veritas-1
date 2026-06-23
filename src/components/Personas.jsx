@@ -22,7 +22,7 @@ export default function Personas() {
   return (
     <section className="personas section" id="personas">
       <div className="container">
-        <motion.div 
+        <motion.div
           className="personas__header"
           initial="hidden"
           whileInView="visible"
@@ -35,7 +35,7 @@ export default function Personas() {
           </motion.h2>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           className="personas__grid"
           initial="hidden"
           whileInView="visible"
