@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veritas — Actuarial &amp; Equity Compensation Advisory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ===================================================================
+   VERITAS — Design tokens
+   Paper-white ground, warm near-black ink, deep crimson signal.
+   Display: Space Grotesk (geometric, confident numerals)
+   Body: Inter (neutral, highly legible)
+   Data/Mono: JetBrains Mono (actuarial register — every number reads
+   like it came out of a model, not a marketing deck)
+   =================================================================== */
+
+:root{
+  --paper:        #FFFFFF;
+  --ink:          #15120F;
+  --ink-soft:     #4A453E;
+  --charcoal:     #2B2722;
+  --crimson:      #D02717;
+  --crimson-dark: #9C1B0E;
+  --crimson-soft: rgba(208,39,23,0.08);
+  --mist:         #ECEAE5;
+  --mist-deep:    #E2DFD8;
+  --line:         #DDD9D0;
+  --gray-mid:     #8A857C;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  --container: 1240px;
+  --edge: clamp(24px, 5vw, 64px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,*::before,*::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *,*::before,*::after{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+body{
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img,svg,canvas{ display:block; max-width:100%; }
+
+a{ color: inherit; text-decoration: none; }
+
+:focus-visible{
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+}
+
+.wrap{
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-left: var(--edge);
+  padding-right: var(--edge);
+}
+
+.eyebrow{
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before{
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--crimson);
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+h1,h2,h3,h4{
+  font-family: var(--font-display);
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+p{ margin: 0; }
+
+.btn{
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 14px 26px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  transition: color .35s var(--ease), border-color .35s var(--ease);
+}
+.btn span{ position:relative; z-index:2; display:flex; align-items:center; gap:10px; }
+.btn::before{
+  content:'';
+  position:absolute; inset:0;
+  background: var(--crimson);
+  transform: translateY(101%);
+  transition: transform .4s var(--ease);
+  z-index:1;
+}
+.btn:hover::before{ transform: translateY(0); }
+.btn:hover{ border-color: var(--crimson); }
+.btn--ghost{
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn--ghost::before{ background: var(--ink); }
+.btn--ghost:hover{ color: var(--paper); border-color: var(--ink); }
+
+.btn-magnetic{ will-change: transform; }
+
+section{ position: relative; }
+
+.hr-line{ height:1px; background: var(--line); border:none; margin:0; }
+
+/* ============================ NAV ============================ */
+.nav{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--edge);
+  background: rgba(255,255,255,0);
+  border-bottom: 1px solid rgba(221,217,208,0);
+  transition: background .4s var(--ease), border-color .4s var(--ease), padding .4s var(--ease);
+}
+.nav.is-scrolled{
+  background: rgba(255,255,255,0.86);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border-bottom: 1px solid var(--line);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.nav__mark{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.nav__mark .dot{ width:7px; height:7px; background:var(--crimson); border-radius:1px; flex-shrink:0; }
+.nav__links{
+  display: flex;
+  gap: 36px;
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.nav__links a{
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  position: relative;
+  padding-bottom: 4px;
+}
+.nav__links a::after{
+  content:'';
+  position:absolute; left:0; right:100%; bottom:0;
+  height:1px; background: var(--crimson);
+  transition: right .35s var(--ease);
+}
+.nav__links a:hover{ color: var(--ink); }
+.nav__links a:hover::after{ right:0; }
+.nav__right{ display:flex; align-items:center; gap:28px; }
+.nav__phone{ font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); display:none; }
+.nav__cta{ padding: 11px 20px; font-size: 13px; }
+.nav__burger{
+  display:none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 38px; height: 38px;
+  background: none; border: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.nav__burger span{
+  display:block;
+  width: 100%; height: 1.5px;
+  background: var(--ink);
+  transition: transform .35s var(--ease), opacity .35s var(--ease);
+}
+.nav__burger[aria-expanded="true"] span:first-child{ transform: translateY(3.75px) rotate(45deg); }
+.nav__burger[aria-expanded="true"] span:last-child{ transform: translateY(-3.75px) rotate(-45deg); }
+
+.mobile-menu{
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--edge);
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .5s var(--ease), opacity .4s var(--ease), visibility .5s;
+}
+.mobile-menu.is-open{
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+.mobile-menu__links{
+  list-style:none; margin:0 0 40px; padding:0;
+  display:flex; flex-direction:column; gap: 4px;
+}
+.mobile-menu__links a{
+  font-family: var(--font-display);
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display:inline-block;
+  padding: 10px 0;
+}
+.mobile-menu__cta{ align-self:flex-start; margin-bottom: 48px; }
+.mobile-menu__meta{
+  display:flex; flex-direction:column; gap:8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 880px){
+  .nav__links{ display:none; }
+  .nav__phone{ display:none !important; }
+  .nav__burger{ display:flex; }
+}
+@media (min-width: 881px){
+  .mobile-menu{ display:none; }
+}
+
+/* ============================ HERO ============================ */
+.hero{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--paper);
+  overflow: hidden;
+  padding-top: 96px;
+}
+.hero__canvas-wrap{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+#surface{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero__veil{
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.0) 52%, rgba(255,255,255,0.94) 100%);
+  pointer-events:none;
+  z-index: 1;
+}
+.hero__grain{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  opacity:0.045; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+}
+.hero__ruler{
+  position:absolute; top:0; bottom:0; left:0; width:26px;
+  z-index:1; pointer-events:none; opacity:.6;
+  background-image: repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent 12px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+/* Custom diamond cursor (desktop, motion-OK only) */
+.hero__cursor{
+  position:fixed; top:0; left:0;
+  width:22px; height:22px;
+  border:1.5px solid var(--crimson);
+  border-radius:3px;
+  pointer-events:none; z-index:60; opacity:0;
+  transition: opacity .25s var(--ease), width .25s var(--ease), height .25s var(--ease), background-color .25s var(--ease);
+}
+.hero__cursor::after{
+  content:''; position:absolute; top:50%; left:50%;
+  width:3px; height:3px; background:var(--crimson);
+  transform: translate(-50%,-50%);
+}
+.hero__cursor.is-visible{ opacity:1; }
+.hero__cursor.is-hover{ width:40px; height:40px; background:var(--crimson-soft); }
+.hero__cursor.is-drag{ width:50px; height:50px; background:var(--crimson); }
+.hero__cursor.is-drag::after{ background:#fff; }
+.hero.has-custom-cursor, .hero.has-custom-cursor a, .hero.has-custom-cursor button, .hero.has-custom-cursor input[type="range"]{ cursor:none; }
+
+.hero__click-hint{
+  position:fixed; top:0; left:0;
+  background:var(--ink); color:var(--paper);
+  font-family:var(--font-mono); font-size:10.5px; letter-spacing:.05em; text-transform:uppercase;
+  padding:6px 12px; border-radius:3px;
+  pointer-events:none; z-index:59; opacity:0; white-space:nowrap;
+  transition: opacity .3s var(--ease);
+}
+.hero__click-hint.is-visible{ opacity:1; }
+@media (pointer: coarse){
+  .hero__cursor, .hero__click-hint{ display:none !important; }
+}
+
+.hero__content{
+  position: relative;
+  z-index: 2;
+  padding: 0 var(--edge);
+  max-width: var(--container);
+  margin: 0 auto;
+  width: 100%;
+}
+.hero__top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap: wrap;
+  gap: 18px 40px;
+  margin-bottom: 30px;
+}
+
+/* Cycling instrument ticker */
+.hero__ticker{
+  display:flex; align-items:center; gap:9px;
+  font-family: var(--font-mono); font-size:11.5px; letter-spacing:.05em; text-transform:uppercase;
+  color: var(--gray-mid);
+  padding-top: 3px;
+}
+.hero__ticker-dot{
+  width:6px; height:6px; border-radius:1px; background:var(--crimson); flex-shrink:0;
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+@keyframes dotPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.4; transform:scale(1.35); } }
+.hero__ticker-word{
+  color: var(--ink); font-weight:600; min-width: 9.5ch; display:inline-block;
+  transition: opacity .28s var(--ease), transform .28s var(--ease);
+}
+.hero__ticker-word.is-out{ opacity:0; transform: translateY(-6px); }
+
+/* Title — masked line reveal + hover flourish on the punchline */
+.hero__title{
+  font-size: clamp(44px, 8.2vw, 118px);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  max-width: 15ch;
+  color: var(--ink);
+}
+.line-mask{ display:block; overflow:hidden; padding-bottom:.06em; }
+.line-inner{ display:block; transform: translateY(112%); opacity:0; animation: lineUp .85s var(--ease) forwards; }
+.line-mask--1 .line-inner{ animation-delay:.05s; }
+.line-mask--2 .line-inner{ animation-delay:.2s; }
+.line-mask--3 .line-inner{ animation-delay:.35s; }
+@keyframes lineUp{ to{ transform: translateY(0); opacity:1; } }
+.hero__title em{
+  font-style: normal;
+  color: var(--crimson);
+  position: relative;
+  display: inline-block;
+}
+.hero__title em::after{
+  content:''; position:absolute; left:0; bottom:.03em; width:100%; height:3px;
+  background: var(--crimson); transform-origin:left; transform: scaleX(0);
+  transition: transform .5s var(--ease);
+}
+.hero__title em:hover::after{ transform: scaleX(1); }
+.hero__title em:hover{ animation: emWiggle .45s var(--ease); }
+@keyframes emWiggle{ 0%{ transform:rotate(0); } 30%{ transform:rotate(-2.5deg); } 65%{ transform:rotate(2deg); } 100%{ transform:rotate(0); } }
+
+.hero__row{
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 60px;
+  align-items: start;
+  margin-top: 36px;
+}
+.hero__sub{
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+.hero__actions{
+  display:flex;
+  gap: 16px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+/* Live model widget */
+.hero__model{
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 22px 22px 18px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(6px);
+}
+.hero__model-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px;
+  margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+}
+.hero__model .readout-label{
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--crimson);
+  font-family: var(--font-mono); font-size: 10.5px;
+}
+.hero__model-value{
+  font-family: var(--font-mono); font-size: 26px; font-weight: 500; color: var(--ink);
+  display:flex; align-items:baseline; gap:2px;
+  transition: color .2s var(--ease), transform .2s var(--ease);
+}
+.hero__model-value .cur{ font-size:14px; color: var(--gray-mid); margin-right:1px; }
+.hero__model-value.is-bump{ color: var(--crimson); transform: scale(1.07); }
+.hero__model-controls{ display:flex; flex-direction:column; gap:15px; }
+.model-slider{ display:block; }
+.model-slider__top{
+  display:flex; justify-content:space-between; font-family: var(--font-mono);
+  font-size: 11.5px; color: var(--ink-soft); margin-bottom: 9px;
+}
+.model-slider__top span:last-child{ color: var(--ink); font-weight:500; }
+.model-slider input[type="range"]{
+  -webkit-appearance:none; appearance:none;
+  width:100%; height:20px; background:transparent; cursor:pointer; margin:0; display:block;
+}
+.model-slider input[type="range"]::-webkit-slider-runnable-track{
+  height:3px; background: var(--line); border-radius:2px;
+}
+.model-slider input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:16px; height:16px; border-radius:50%;
+  background: var(--paper); border:2.5px solid var(--crimson);
+  margin-top:-7px;
+  transition: transform .15s var(--ease), background-color .15s var(--ease);
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.model-slider input[type="range"]:hover::-webkit-slider-thumb{ transform: scale(1.15); }
+.model-slider input[type="range"]:active::-webkit-slider-thumb{ transform: scale(1.25); background: var(--crimson); }
+.model-slider input[type="range"]::-moz-range-track{
+  height:3px; background: var(--line); border-radius:2px;
+}
+.model-slider input[type="range"]::-moz-range-thumb{
+  width:16px; height:16px; border-radius:50%; border:2.5px solid var(--crimson);
+  background: var(--paper); cursor:pointer;
+  transition: transform .15s var(--ease), background-color .15s var(--ease);
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.model-slider input[type="range"]:active::-moz-range-thumb{ background: var(--crimson); transform: scale(1.25); }
+.model-slider input[type="range"]::-moz-focus-outer{ border:0; }
+.hero__model-note{ font-size:10.5px; line-height:1.5; color: var(--gray-mid); margin-top:16px; }
+
+.hero__float{
+  position: absolute;
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 16px 20px;
+  z-index: 3;
+  transition: transform .25s var(--ease), border-color .25s var(--ease);
+  will-change: transform;
+}
+.hero__float:hover{ border-color: var(--crimson); }
+.hero__float .num{
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height:1;
+}
+.hero__float .lbl{
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  max-width: 16ch;
+  line-height: 1.35;
+}
+.float-a{ top: 14%; right: var(--edge); }
+.float-b{ bottom: 16%; right: calc(var(--edge) + 2vw); }
+
+.hero__scroll{
+  position:absolute;
+  left: var(--edge);
+  bottom: 36px;
+  z-index: 3;
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-mid);
+}
+.hero__scroll .line{
+  width: 1px; height: 30px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.hero__scroll .line::after{
+  content:'';
+  position:absolute; left:0; top:-100%;
+  width:100%; height:100%;
+  background: var(--crimson);
+  animation: scrollline 2.2s var(--ease) infinite;
+}
+@keyframes scrollline{
+  0%{ top:-100%; } 50%{ top:0; } 100%{ top:100%; }
+}
+
+.hero__counter{
+  position:absolute; right: var(--edge); bottom: 36px; z-index:3;
+  display:flex; align-items:center; gap:8px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--gray-mid);
+  transition: transform .2s var(--ease);
+}
+.hero__counter-dot{
+  width:6px; height:6px; border-radius:1px; background: var(--crimson);
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+.hero__counter.is-bump{ transform: scale(1.08); }
+#counterNum{ color: var(--ink); font-weight:500; }
+
+@media (max-width: 880px){
+  .hero{ padding-top: 110px; }
+  .hero__ruler{ display:none; }
+  .hero__ticker{ display:none; }
+  .hero__counter{ display:none; }
+  .hero__row{ grid-template-columns: 1fr; gap: 28px; }
+  .hero__float{ display:none; }
+  .hero__title{ max-width: 100%; }
+  .hero__model{ padding: 20px; }
+}
+
+/* ============================ TRUST STRIP ============================ */
+.trust{
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 26px 0;
+  background: var(--paper);
+  overflow: hidden;
+}
+.trust__marquee{
+  display: flex;
+  white-space: nowrap;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+.trust__track{
+  display:flex;
+  align-items:center;
+  gap: 0;
+  animation: marquee 34s linear infinite;
+  flex-shrink: 0;
+}
+.trust__track span{
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  padding: 0 28px;
+  display:flex; align-items:center; gap:28px;
+}
+.trust__track span::after{ content:'—'; color: var(--line); }
+@keyframes marquee{
+  from{ transform: translateX(0); }
+  to{ transform: translateX(-50%); }
+}
+.metrics{
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.metrics__grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.metric{
+  padding: 44px var(--edge) 40px;
+  border-right: 1px solid var(--line);
+}
+.metric:last-child{ border-right:none; }
+.metric__num{
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 500;
+  color: var(--ink);
+}
+.metric__num .accent{ color: var(--crimson); }
+.metric__lbl{
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  max-width: 22ch;
+}
+@media (max-width: 880px){
+  .metrics__grid{ grid-template-columns: repeat(2, 1fr); }
+  .metric{ border-bottom: 1px solid var(--line); }
+}
+
+/* ============================ INTRO ============================ */
+.intro{
+  padding: 140px var(--edge) 120px;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+.intro__grid{
+  display: grid;
+  grid-template-columns: 0.95fr 1.3fr;
+  gap: 80px;
+}
+.intro__head{ position: sticky; top: 140px; align-self: start; }
+.intro__head .eyebrow{ margin-bottom: 22px; }
+.intro__head h2{
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+.intro__body{ padding-top: 8px; }
+.intro__body p{
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin-bottom: 26px;
+}
+.intro__body p:first-child{
+  font-size: 22px;
+  color: var(--ink);
+  font-weight: 450;
+}
+.intro__stat{
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  display:flex;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+.intro__stat div{ min-width: 140px; }
+.intro__stat .num{
+  font-family: var(--font-mono);
+  font-size: 28px;
+  color: var(--crimson);
+}
+.intro__stat .lbl{ font-size: 12.5px; color: var(--gray-mid); margin-top:4px; max-width: 18ch; }
+
+@media (max-width: 880px){
+  .intro{ padding: 90px var(--edge) 80px; }
+  .intro__grid{ grid-template-columns: 1fr; gap: 36px; }
+  .intro__head{ position: static; }
+}
+
+/* ============================ SERVICES ============================ */
+.services{
+  background: var(--mist);
+  padding: 120px var(--edge) 130px;
+}
+.services__inner{ max-width: var(--container); margin: 0 auto; }
+.services__head{
+  display:flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  margin-bottom: 56px;
+}
+.services__head h2{
+  font-size: clamp(30px, 4vw, 50px);
+  line-height: 1.08;
+  max-width: 14ch;
+  margin-top: 18px;
+}
+.services__head p{
+  max-width: 34ch;
+  font-size: 15px;
+  color: var(--ink-soft);
+  padding-bottom: 6px;
+}
+.bento{
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.service-card{
+  background: var(--paper);
+  padding: 34px 30px;
+  position: relative;
+  overflow: hidden;
+  grid-column: span 3;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: background .4s var(--ease);
+}
+.service-card:nth-child(1){ grid-column: span 4; }
+.service-card:nth-child(2){ grid-column: span 2; }
+.service-card:nth-child(3){ grid-column: span 2; }
+.service-card:nth-child(4){ grid-column: span 4; }
+.service-card:nth-child(5){ grid-column: span 3; }
+.service-card:nth-child(6){ grid-column: span 3; }
+.service-card::before{
+  content:'';
+  position:absolute;
+  left:0; bottom:0; right:0;
+  height: 2px;
+  background: var(--crimson);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s var(--ease);
+}
+.service-card:hover::before{ transform: scaleX(1); }
+.service-card:hover{ background: #FCFBF9; }
+.service-card__tag{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--gray-mid);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 4px 9px;
+  display: inline-block;
+  width: fit-content;
+}
+.service-card h3{
+  font-size: 21px;
+  margin-top: 22px;
+  line-height: 1.22;
+  max-width: 22ch;
+}
+.service-card p{
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-top: 12px;
+  line-height: 1.55;
+  max-width: 40ch;
+}
+.service-card__arrow{
+  position:absolute;
+  top: 30px; right: 30px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  transition: transform .4s var(--ease), border-color .4s var(--ease), background .4s var(--ease);
+}
+.service-card__arrow svg{ width:13px; height:13px; stroke: var(--ink); transition: stroke .3s; }
+.service-card:hover .service-card__arrow{ transform: rotate(45deg); background: var(--crimson); border-color: var(--crimson); }
+.service-card:hover .service-card__arrow svg{ stroke: #fff; }
+
+@media (max-width: 880px){
+  .services__head{ flex-direction:column; align-items:flex-start; }
+  .bento{ grid-template-columns: 1fr; }
+  .service-card,.service-card:nth-child(1),.service-card:nth-child(2),.service-card:nth-child(3),.service-card:nth-child(4),.service-card:nth-child(5),.service-card:nth-child(6){ grid-column: span 1; min-height: unset; }
+}
+
+/* ============================ PROCESS ============================ */
+.process{
+  padding: 130px var(--edge) 80px;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+.process__head{ margin-bottom: 70px; max-width: 56ch; }
+.process__head h2{ font-size: clamp(30px,4vw,50px); margin-top:18px; line-height:1.1; }
+.process__head p{ margin-top:18px; color: var(--ink-soft); font-size:16px; line-height:1.6; }
+
+.timeline{ position: relative; }
+.timeline__rail{
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+.timeline__rail-fill{
+  position:absolute; top:0; left:0;
+  height:1px; width: 0%;
+  background: var(--crimson);
+  transition: width .15s linear;
+}
+.timeline__list{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-top: 32px;
+}
+.tl-step{
+  padding-right: 28px;
+  border-left: 1px solid transparent;
+  position: relative;
+}
+.tl-step::before{
+  content:'';
+  position:absolute; top:-33px; left:0;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--gray-mid);
+  transition: background .3s, border-color .3s, transform .3s;
+}
+.tl-step.is-active::before{ background: var(--crimson); border-color: var(--crimson); transform: scale(1.3); }
+.tl-step__num{
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--crimson);
+  letter-spacing: 0.05em;
+}
+.tl-step h3{
+  font-size: 19px;
+  margin-top: 14px;
+  line-height: 1.25;
+}
+.tl-step p{
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+@media (max-width: 880px){
+  .timeline__list{ grid-template-columns: 1fr; gap: 40px; }
+  .tl-step{ padding-right:0; padding-left: 24px; border-left: 1px solid var(--line); }
+  .tl-step::before{ top:2px; left:-5px; }
+  .timeline__rail,.timeline__rail-fill{ display:none; }
+}
+
+/* ============================ WHY ============================ */
+.why{
+  padding: 60px var(--edge) 130px;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+.why__grid{
+  display:grid;
+  grid-template-columns: 0.85fr 1.4fr;
+  gap: 70px;
+}
+.why__head{ position: sticky; top: 140px; align-self: start; }
+.why__head h2{ font-size: clamp(28px,3.4vw,44px); margin-top:18px; line-height:1.15; }
+.why-row{
+  border-top: 1px solid var(--line);
+  padding: 30px 0;
+  display: grid;
+  grid-template-columns: 70px 1fr 36px;
+  align-items: start;
+  gap: 24px;
+  cursor: pointer;
+}
+.why-row:last-child{ border-bottom: 1px solid var(--line); }
+.why-row__num{ font-family: var(--font-mono); color: var(--crimson); font-size: 13px; padding-top: 4px; }
+.why-row__main h3{
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: color .3s;
+}
+.why-row__detail{
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  max-width: 56ch;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height .45s var(--ease), opacity .35s var(--ease), margin-top .45s var(--ease);
+  margin-top: 0;
+}
+.why-row.is-open .why-row__detail{ max-height: 200px; opacity: 1; margin-top: 12px; }
+.why-row__plus{
+  width: 30px; height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  position: relative;
+  flex-shrink:0;
+  transition: border-color .3s, background .3s;
+}
+.why-row__plus::before,.why-row__plus::after{
+  content:'';
+  position:absolute; background: var(--ink);
+  transition: transform .35s var(--ease), background .3s;
+}
+.why-row__plus::before{ width:11px; height:1px; top:50%; left:50%; transform:translate(-50%,-50%); }
+.why-row__plus::after{ width:1px; height:11px; top:50%; left:50%; transform:translate(-50%,-50%); }
+.why-row.is-open .why-row__plus{ background: var(--crimson); border-color: var(--crimson); }
+.why-row.is-open .why-row__plus::before,.why-row.is-open .why-row__plus::after{ background:#fff; }
+.why-row.is-open .why-row__plus::after{ transform:translate(-50%,-50%) rotate(90deg) scaleY(0); }
+.why-row:hover .why-row__main h3{ color: var(--crimson); }
+
+@media (max-width: 880px){
+  .why__grid{ grid-template-columns: 1fr; gap: 30px; }
+  .why__head{ position: static; }
+  .why-row{ grid-template-columns: 40px 1fr 30px; }
+}
+
+/* ============================ IMPACT ============================ */
+.impact{
+  background: var(--ink);
+  color: var(--paper);
+  padding: 120px 0 130px;
+  overflow: hidden;
+}
+.impact__head{
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--edge);
+  display:flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+  margin-bottom: 56px;
+}
+.impact__head .eyebrow{ color: var(--crimson); }
+.impact__head h2{ color: var(--paper); font-size: clamp(28px,3.6vw,46px); margin-top:16px; line-height:1.12; max-width: 16ch; }
+.impact__nav{ display:flex; gap:10px; }
+.impact__nav button{
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition: background .3s, border-color .3s;
+}
+.impact__nav button:hover{ background: var(--crimson); border-color: var(--crimson); }
+.impact__nav svg{ width:16px; height:16px; stroke:#fff; }
+
+.impact__track{
+  display:flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 var(--edge) 10px;
+  scrollbar-width: none;
+}
+.impact__track::-webkit-scrollbar{ display:none; }
+.case-card{
+  scroll-snap-align: start;
+  flex: 0 0 clamp(280px, 38vw, 420px);
+  background: #1C1814;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 34px 30px;
+  display:flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 320px;
+}
+.case-card__tag{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--crimson);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.case-card h3{ color:#fff; font-size: 18px; margin-top: 16px; line-height:1.35; font-weight:500; }
+.case-card p{ color: rgba(255,255,255,0.62); font-size: 14px; line-height:1.6; margin-top: 14px; }
+.case-card__metric{
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: #fff;
+}
+.case-card__metric span{ color: var(--crimson); }
+.case-card__metric .ml{ display:block; font-family: var(--font-body); font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+
+@media (max-width: 880px){
+  .impact__head{ flex-direction:column; align-items:flex-start; }
+}
+
+/* ============================ INSIGHTS ============================ */
+.insights{
+  padding: 130px var(--edge);
+  max-width: var(--container);
+  margin: 0 auto;
+}
+.insights__head{ margin-bottom: 50px; display:flex; justify-content:space-between; align-items:flex-end; gap:30px; }
+.insights__head h2{ font-size: clamp(28px,3.4vw,44px); margin-top:16px; line-height:1.15; max-width:14ch; }
+.insights__head a{ font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); border-bottom: 1px solid var(--line); padding-bottom: 4px; white-space:nowrap; }
+.insights__head a:hover{ color: var(--crimson); border-color: var(--crimson); }
+
+.memo{ border-top: 1px solid var(--line); }
+.memo-row{
+  display: grid;
+  grid-template-columns: 110px 1fr 160px 28px;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  transition: padding-left .35s var(--ease);
+}
+.memo-row:hover{ padding-left: 10px; }
+.memo-row__date{ font-family: var(--font-mono); font-size: 12px; color: var(--gray-mid); }
+.memo-row h3{ font-size: 18px; font-weight: 500; line-height: 1.35; transition: color .3s; }
+.memo-row:hover h3{ color: var(--crimson); }
+.memo-row__cat{ font-family: var(--font-mono); font-size: 11.5px; color: var(--gray-mid); text-align:right; text-transform: uppercase; letter-spacing: .04em; }
+.memo-row__arrow{ width:22px; height:22px; flex-shrink:0; }
+.memo-row__arrow svg{ width:100%; height:100%; stroke: var(--ink); transition: transform .35s var(--ease), stroke .3s; }
+.memo-row:hover .memo-row__arrow svg{ transform: translate(3px,-3px); stroke: var(--crimson); }
+
+@media (max-width: 880px){
+  .memo-row{ grid-template-columns: 1fr 24px; grid-template-areas: "date arrow" "title arrow" "cat arrow"; row-gap: 6px; }
+  .memo-row__date{ grid-area: date; }
+  .memo-row h3{ grid-area: title; }
+  .memo-row__cat{ grid-area: cat; text-align:left; }
+  .memo-row__arrow{ grid-area: arrow; align-self: start; }
+  .insights__head{ flex-direction:column; align-items:flex-start; }
+}
+
+/* ============================ FAQ ============================ */
+.faq{
+  background: var(--mist);
+  padding: 130px var(--edge);
+}
+.faq__inner{ max-width: 900px; margin: 0 auto; }
+.faq__head{ text-align:center; margin-bottom: 56px; }
+.faq__head .eyebrow{ justify-content:center; }
+.faq__head h2{ font-size: clamp(28px,3.6vw,46px); margin-top: 16px; }
+.faq-item{ border-bottom: 1px solid var(--line); }
+.faq-item:first-child{ border-top: 1px solid var(--line); }
+.faq-item__q{
+  display:flex; justify-content:space-between; align-items:center;
+  gap: 20px;
+  padding: 26px 4px;
+  cursor: pointer;
+}
+.faq-item__q h3{ font-size: 17px; font-weight: 500; }
+.faq-item__icon{ width:22px; height:22px; flex-shrink:0; position:relative; }
+.faq-item__icon::before,.faq-item__icon::after{
+  content:''; position:absolute; background: var(--ink);
+  top:50%; left:50%; transition: transform .35s var(--ease), background .3s;
+}
+.faq-item__icon::before{ width:14px; height:1.5px; transform: translate(-50%,-50%); }
+.faq-item__icon::after{ width:1.5px; height:14px; transform: translate(-50%,-50%); }
+.faq-item.is-open .faq-item__icon::after{ transform: translate(-50%,-50%) rotate(90deg) scaleY(0); }
+.faq-item.is-open .faq-item__icon::before{ background: var(--crimson); }
+.faq-item__a{
+  max-height: 0; opacity:0; overflow:hidden;
+  transition: max-height .45s var(--ease), opacity .35s var(--ease);
+}
+.faq-item__a p{
+  padding: 0 4px 26px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  max-width: 68ch;
+}
+.faq-item.is-open .faq-item__a{ max-height: 260px; opacity:1; }
+
+/* ============================ CTA ============================ */
+.cta{
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 160px var(--edge) 140px;
+  overflow: hidden;
+  text-align: center;
+}
+.cta__canvas-wrap{ position:absolute; inset:0; opacity: 0.55; z-index:0; }
+#ctaSurface{ position:absolute; inset:0; width:100%; height:100%; }
+.cta__veil{ position:absolute; inset:0; background: radial-gradient(circle at 50% 40%, rgba(21,18,15,0) 0%, rgba(21,18,15,0.75) 70%); z-index:1; }
+.cta__content{ position:relative; z-index:2; max-width: 720px; margin: 0 auto; }
+.cta .eyebrow{ justify-content:center; color: #E8A99F; }
+.cta h2{
+  color: #fff;
+  font-size: clamp(34px, 5.6vw, 64px);
+  line-height: 1.08;
+  margin-top: 22px;
+}
+.cta p{ color: rgba(255,255,255,0.65); font-size: 16.5px; margin-top: 22px; max-width: 52ch; margin-left:auto; margin-right:auto; line-height:1.6; }
+.cta__actions{ display:flex; justify-content:center; gap:16px; margin-top: 40px; flex-wrap:wrap; }
+.cta .btn{ background:#fff; color: var(--ink); border-color:#fff; }
+.cta .btn::before{ background: var(--crimson); }
+.cta .btn:hover{ color:#fff; border-color: var(--crimson); }
+.cta .btn--ghost{ background:transparent; color:#fff; border-color: rgba(255,255,255,0.3); }
+.cta .btn--ghost::before{ background:#fff; }
+.cta .btn--ghost:hover{ color: var(--ink); }
+
+/* ============================ FOOTER ============================ */
+.footer{ background: var(--paper); padding: 70px var(--edge) 30px; }
+.footer__top{
+  max-width: var(--container); margin: 0 auto;
+  display:grid; grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr; gap: 40px;
+  padding-bottom: 60px;
+}
+.footer__brand .nav__mark{ margin-bottom: 16px; }
+.footer__brand p{ font-size: 14px; color: var(--ink-soft); max-width: 32ch; line-height:1.6; }
+.footer__col h4{ font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing:.06em; color: var(--gray-mid); font-weight:500; margin-bottom: 18px; }
+.footer__col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap: 12px; }
+.footer__col a{ font-size: 14px; color: var(--ink-soft); transition: color .25s; }
+.footer__col a:hover{ color: var(--crimson); }
+.footer__bottom{
+  max-width: var(--container); margin: 0 auto;
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 14px;
+}
+.footer__bottom span{ font-size: 12.5px; color: var(--gray-mid); }
+.footer__legal{ display:flex; gap: 22px; }
+.footer__legal a{ font-size: 12.5px; color: var(--gray-mid); }
+.footer__legal a:hover{ color: var(--crimson); }
+
+@media (max-width: 880px){
+  .footer__top{ grid-template-columns: 1fr 1fr; gap: 30px; }
+}
+
+/* ============================ REVEAL ON SCROLL ============================ */
+.reveal{ opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.reveal.is-visible{ opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="nav__mark"><span class="dot"></span>VERITAS</div>
+  <nav>
+    <ul class="nav__links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li><a href="#insights">Insights</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
+  <div class="nav__right">
+    <span class="nav__phone">+91 22 0000 0000</span>
+    <a href="#cta" class="btn btn--ghost nav__cta btn-magnetic"><span>Start a conversation</span></a>
+    <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <ul class="mobile-menu__links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#insights">Insights</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#cta" class="btn mobile-menu__cta"><span>Start a conversation</span></a>
+  <div class="mobile-menu__meta">
+    <span>advisory@veritas-india.com</span>
+    <span>+91 22 0000 0000</span>
+  </div>
+</div>
+
+<main>
+
+<section class="hero" id="hero">
+  <div class="hero__ruler" aria-hidden="true"></div>
+  <div class="hero__canvas-wrap"><canvas id="surface"></canvas></div>
+  <div class="hero__veil"></div>
+  <div class="hero__grain" aria-hidden="true"></div>
+  <div class="hero__cursor" id="heroCursor" aria-hidden="true"></div>
+  <div class="hero__click-hint" id="heroClickHint" aria-hidden="true">Click to run a scenario</div>
+
+  <div class="hero__float float-a" id="floatA">
+    <div class="num" data-count="500">0+</div>
+    <div class="lbl">ESOP &amp; SAR plans structured across sectors</div>
+  </div>
+  <div class="hero__float float-b" id="floatB">
+    <div class="num"><span data-count-prefix="₹"></span><span data-count="12000">0</span> Cr+</div>
+    <div class="lbl">cumulative equity value certified</div>
+  </div>
+
+  <div class="hero__content">
+    <div class="hero__top">
+      <span class="eyebrow">Actuarial &amp; Equity Compensation Advisory</span>
+      <div class="hero__ticker" aria-hidden="true">
+        <span class="hero__ticker-dot"></span>
+        <span class="hero__ticker-label">Currently valuing</span>
+        <span class="hero__ticker-word" id="tickerWord">ESOPs</span>
+      </div>
+    </div>
+
+    <h1 class="hero__title" id="heroTitle">
+      <span class="line-mask line-mask--1"><span class="line-inner">We put a number</span></span><br>
+      <span class="line-mask line-mask--2"><span class="line-inner">on ownership. Then we</span></span><br>
+      <span class="line-mask line-mask--3"><span class="line-inner"><em>defend it.</em></span></span>
+    </h1>
+
+    <div class="hero__row">
+      <div>
+        <p class="hero__sub">Veritas designs, values and reports on employee stock options, share-based payments and employee benefit liabilities — for companies that can't afford an approximate answer, from pre-IPO cap tables to listed-company disclosures.</p>
+        <div class="hero__actions">
+          <a href="#cta" class="btn btn-magnetic"><span>Start a conversation</span></a>
+          <a href="#process" class="btn btn--ghost btn-magnetic"><span>See how we work</span></a>
+        </div>
+      </div>
+
+      <div class="hero__model" id="heroModel">
+        <div class="hero__model-head">
+          <span class="readout-label">Move the model — it's live</span>
+          <div class="hero__model-value" id="modelValueWrap"><span class="cur">₹</span><span id="modelValue">40.00</span></div>
+        </div>
+        <div class="hero__model-controls">
+          <label class="model-slider">
+            <span class="model-slider__top"><span>σ Volatility</span><span id="volOut">38%</span></span>
+            <input type="range" id="volSlider" min="10" max="90" value="38" step="1" aria-label="Volatility">
+          </label>
+          <label class="model-slider">
+            <span class="model-slider__top"><span>r Risk-free rate</span><span id="rateOut">7.1%</span></span>
+            <input type="range" id="rateSlider" min="20" max="100" value="71" step="1" aria-label="Risk-free rate">
+          </label>
+          <label class="model-slider">
+            <span class="model-slider__top"><span>t Expected term</span><span id="termOut">4.0y</span></span>
+            <input type="range" id="termSlider" min="5" max="100" value="40" step="1" aria-label="Expected term">
+          </label>
+        </div>
+        <p class="hero__model-note">Illustrative Black–Scholes output on a normalised ₹100 grant — not a valuation opinion.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__scroll"><span class="line"></span> Scroll</div>
+  <div class="hero__counter" id="heroCounter" aria-live="polite">
+    <span class="hero__counter-dot"></span><span><span id="counterNum">0</span> scenarios stress-tested</span>
+  </div>
+</section>
+
+<section class="trust" aria-label="Client profile">
+  <div class="trust__marquee">
+    <div class="trust__track">
+      <span>Pre-IPO startups</span><span>Listed enterprises</span><span>PE &amp; VC-backed companies</span><span>MNC subsidiaries</span><span>Family-owned groups</span>
+      <span>Pre-IPO startups</span><span>Listed enterprises</span><span>PE &amp; VC-backed companies</span><span>MNC subsidiaries</span><span>Family-owned groups</span>
+    </div>
+  </div>
+</section>
+
+<section class="metrics">
+  <div class="metrics__grid">
+    <div class="metric"><div class="metric__num"><span class="accent">500</span>+</div><div class="metric__lbl">ESOP &amp; SAR plans designed and valued</div></div>
+    <div class="metric"><div class="metric__num">₹<span class="accent">12,000</span> Cr+</div><div class="metric__lbl">cumulative equity value certified</div></div>
+    <div class="metric"><div class="metric__num"><span class="accent">30</span>+</div><div class="metric__lbl">sectors, from SaaS to NBFCs</div></div>
+    <div class="metric"><div class="metric__num"><span class="accent">0</span></div><div class="metric__lbl">qualified audit opinions on our valuations</div></div>
+  </div>
+</section>
+
+<section class="intro reveal" id="about">
+  <div class="intro__grid">
+    <div class="intro__head">
+      <span class="eyebrow">About Veritas</span>
+      <h2>Equity sits where law, accounting and probability meet. Most advisors speak one of those languages.</h2>
+    </div>
+    <div class="intro__body">
+      <p>We work in all three — under one engagement team.</p>
+      <p>Veritas was founded by actuaries and valuation professionals to close a gap we kept seeing: the people who design ESOP schemes, the people who value them under Ind&nbsp;AS&nbsp;102 and IFRS&nbsp;2, and the people who defend those numbers to auditors and regulators were rarely in the same room.</p>
+      <p>We put them in the same room. One team carries your plan from the first pool-sizing conversation through to the actuarial certificate your auditor signs off on — which means fewer handoffs, fewer inconsistent assumptions, and a number that holds up the first time it's tested.</p>
+      <div class="intro__stat">
+        <div><div class="num">18 yrs</div><div class="lbl">average bench experience across the actuarial team</div></div>
+        <div><div class="num">3</div><div class="lbl">accounting frameworks fluent: Ind AS, IFRS, US GAAP</div></div>
+        <div><div class="num">100%</div><div class="lbl">of engagements carried by the same senior team end-to-end</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="services__inner">
+    <div class="services__head">
+      <div>
+        <span class="eyebrow">What we do</span>
+        <h2>Six disciplines, one engagement team.</h2>
+      </div>
+      <p>Each service below maps to a specific accounting, tax or regulatory requirement — not a generic package.</p>
+    </div>
+
+    <div class="bento">
+      <div class="service-card">
+        <div>
+          <span class="service-card__tag">Companies Act · SEBI SBEB</span>
+          <h3>ESOP design &amp; plan structuring</h3>
+          <p>Pool sizing benchmarked against sector peers, vesting architecture, cliff and graded schedules, performance versus time-based triggers, and scheme documentation that survives shareholder scrutiny.</p>
+        </div>
+        <div class="service-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 19L19 5M19 5H9M19 5V15"/></svg></div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <span class="service-card__tag">Ind AS 102 · IFRS 2</span>
+          <h3>Share-based payment valuation</h3>
+          <p>Black-Scholes, binomial lattice or Monte Carlo — whichever the award actually calls for, with grant-date fair value and expense schedules.</p>
+        </div>
+        <div class="service-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 19L19 5M19 5H9M19 5V15"/></svg></div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <span class="service-card__tag">Ind AS 19 · IAS 19</span>
+          <h3>Employee benefit valuations</h3>
+          <p>Gratuity, leave encashment and pension liabilities, with sensitivity analysis and certificates your auditor will accept on the first pass.</p>
+        </div>
+        <div class="service-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 19L19 5M19 5H9M19 5V15"/></svg></div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <span class="service-card__tag">Rule 11UA · Section 17(2)</span>
+          <h3>Fair market value &amp; tax valuations</h3>
+          <p>FMV of unlisted equity for tax purposes, perquisite valuation on ESOP exercise, and valuations supporting FEMA and RBI filings for cross-border share issuances.</p>
+        </div>
+        <div class="service-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 19L19 5M19 5H9M19 5V15"/></svg></div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <span class="service-card__tag">Trust structuring</span>
+          <h3>Implementation &amp; plan administration</h3>
+          <p>Cap table integration, vesting trackers, ESOP trust structuring, exercise and settlement workflows, and the employee communication that goes with it.</p>
+        </div>
+        <div class="service-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 19L19 5M19 5H9M19 5V15"/></svg></div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <span class="service-card__tag">Statutory reporting</span>
+          <h3>Compliance, disclosure &amp; audit support</h3>
+          <p>Board and shareholder resolutions, statutory disclosures, true-ups for forfeiture estimates, and direct liaison with your auditors.</p>
+        </div>
+        <div class="service-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 19L19 5M19 5H9M19 5V15"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process reveal" id="process">
+  <div class="process__head">
+    <span class="eyebrow">How an engagement runs</span>
+    <h2>Five stages. The same order, every time.</h2>
+    <p>This is the actual sequence a plan moves through — from the first design conversation to the disclosure your auditor signs. Nothing here is reordered for effect.</p>
+  </div>
+
+  <div class="timeline" id="timeline">
+    <div class="timeline__rail"><div class="timeline__rail-fill" id="railFill"></div></div>
+    <div class="timeline__list">
+      <div class="tl-step">
+        <div class="tl-step__num">01 — Design</div>
+        <h3>Define what the equity is for</h3>
+        <p>Retention, performance alignment or both. We benchmark pool size against sector peers before a single document gets drafted.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step__num">02 — Structure</div>
+        <h3>Build the vesting mechanics</h3>
+        <p>Eligibility, cliffs, graded vesting, trust versus direct route, and scheme documentation aligned to the Companies Act and SEBI SBEB norms.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step__num">03 — Value</div>
+        <h3>Choose and run the right model</h3>
+        <p>Black-Scholes, binomial lattice or Monte Carlo, with inputs you can trace: volatility, risk-free rate, expected term, expected forfeiture.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step__num">04 — Implement</div>
+        <h3>Get it approved and live</h3>
+        <p>Board and shareholder approvals, grant agreements, cap table updates, and the communication that goes out to grantees.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step__num">05 — Report</div>
+        <h3>Keep the number defensible</h3>
+        <p>Ongoing expense recognition, true-ups for actual forfeitures, statutory disclosures, and direct support through the audit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why reveal" id="why">
+  <div class="why__grid">
+    <div class="why__head">
+      <span class="eyebrow">Why teams choose us</span>
+      <h2>Five reasons the relationship outlasts one valuation cycle.</h2>
+    </div>
+    <div class="why__list">
+      <div class="why-row">
+        <div class="why-row__num">01</div>
+        <div class="why-row__main">
+          <h3>Actuaries and valuation professionals, under one roof</h3>
+          <div class="why-row__detail">Most firms outsource the actuarial piece to a separate practice. We don't — the person modelling your gratuity liability and the person valuing your ESOP grant sit on the same desk.</div>
+        </div>
+        <div class="why-row__plus"></div>
+      </div>
+      <div class="why-row">
+        <div class="why-row__num">02</div>
+        <div class="why-row__main">
+          <h3>Fluent across Ind AS, IFRS and US GAAP</h3>
+          <div class="why-row__detail">For companies with an Indian subsidiary and a foreign parent, this matters more than it sounds — the same award can need two different treatments, computed consistently.</div>
+        </div>
+        <div class="why-row__plus"></div>
+      </div>
+      <div class="why-row">
+        <div class="why-row__num">03</div>
+        <div class="why-row__main">
+          <h3>Working papers you can actually read</h3>
+          <div class="why-row__detail">Every assumption — volatility, discount rate, attrition — comes with a documented rationale. No black-box number arrives without the reasoning behind it.</div>
+        </div>
+        <div class="why-row__plus"></div>
+      </div>
+      <div class="why-row">
+        <div class="why-row__num">04</div>
+        <div class="why-row__main">
+          <h3>The same team, design through annual reporting</h3>
+          <div class="why-row__detail">No re-briefing a new analyst every March. The person who structured your plan is still on it when the true-up is due three years later.</div>
+        </div>
+        <div class="why-row__plus"></div>
+      </div>
+      <div class="why-row">
+        <div class="why-row__num">05</div>
+        <div class="why-row__main">
+          <h3>Audit-tested, not just audit-ready</h3>
+          <div class="why-row__detail">Our certificates are written to withstand Big Four and statutory audit scrutiny without a rework cycle — because they already have, repeatedly.</div>
+        </div>
+        <div class="why-row__plus"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="impact" id="impact">
+  <div class="impact__head">
+    <div>
+      <span class="eyebrow">Field notes</span>
+      <h2>A few engagements, anonymised.</h2>
+    </div>
+    <div class="impact__nav">
+      <button id="caseLeft" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button id="caseRight" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </div>
+  <div class="impact__track" id="caseTrack">
+    <div class="case-card">
+      <div>
+        <span class="case-card__tag">Series C SaaS — Bengaluru</span>
+        <h3>Resizing an ESOP pool ahead of a Series D</h3>
+        <p>Modelled dilution across three funding scenarios and restructured the pool so new hires could be granted without breaching the 10% ceiling shareholders had approved.</p>
+      </div>
+      <div class="case-card__metric"><span>3</span> scenarios modelled<span class="ml">before the term sheet was signed</span></div>
+    </div>
+    <div class="case-card">
+      <div>
+        <span class="case-card__tag">NSE-listed manufacturer</span>
+        <h3>Migrating to the SEBI SBEB 2021 framework</h3>
+        <p>Re-papered a legacy scheme to the amended regulations and re-valued all outstanding options under Ind AS 102 ahead of the statutory audit, with no qualified opinion.</p>
+      </div>
+      <div class="case-card__metric"><span>0</span> audit queries reopened<span class="ml">on the re-valued grants</span></div>
+    </div>
+    <div class="case-card">
+      <div>
+        <span class="case-card__tag">Cross-border technology group</span>
+        <h3>Options from a US parent into an Indian subsidiary</h3>
+        <p>Mapped FEMA reporting obligations, computed Section 17(2) perquisite tax for grantees, and produced the Rule 11UA fair market value the exercise required.</p>
+      </div>
+      <div class="case-card__metric"><span>2</span> regulators reconciled<span class="ml">RBI and the tax authority, one filing calendar</span></div>
+    </div>
+    <div class="case-card">
+      <div>
+        <span class="case-card__tag">Mid-size NBFC — IPO-readiness</span>
+        <h3>First actuarial valuation of employee benefits</h3>
+        <p>Valued gratuity and leave encashment liabilities under Ind AS 19 for the first time, with sensitivity ranges the board could actually interrogate.</p>
+      </div>
+      <div class="case-card__metric"><span>6</span> wk turnaround<span class="ml">from data request to signed certificate</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="insights reveal" id="insights">
+  <div class="insights__head">
+    <div>
+      <span class="eyebrow">Insights</span>
+      <h2>Notes from the desk.</h2>
+    </div>
+    <a href="#">View all writing →</a>
+  </div>
+  <div class="memo">
+    <div class="memo-row">
+      <div class="memo-row__date">Jun 2026</div>
+      <h3>Reading the SEBI SBEB 2021 amendments: what actually changed for listed issuers</h3>
+      <div class="memo-row__cat">Regulation</div>
+      <div class="memo-row__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></div>
+    </div>
+    <div class="memo-row">
+      <div class="memo-row__date">Apr 2026</div>
+      <h3>Black-Scholes vs. lattice: when the simpler model quietly gives the wrong answer</h3>
+      <div class="memo-row__cat">Valuation</div>
+      <div class="memo-row__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></div>
+    </div>
+    <div class="memo-row">
+      <div class="memo-row__date">Feb 2026</div>
+      <h3>FEMA and cross-border ESOPs: a practical compliance map for Indian subsidiaries</h3>
+      <div class="memo-row__cat">Compliance</div>
+      <div class="memo-row__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></div>
+    </div>
+    <div class="memo-row">
+      <div class="memo-row__date">Dec 2025</div>
+      <h3>Why your gratuity valuation moves more year-on-year than anyone expects</h3>
+      <div class="memo-row__cat">Actuarial</div>
+      <div class="memo-row__arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq reveal" id="faq">
+  <div class="faq__inner">
+    <div class="faq__head">
+      <span class="eyebrow">Questions we get asked</span>
+      <h2>Before you talk to us</h2>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-item__q"><h3>What's the difference between fair value and intrinsic value for ESOP accounting?</h3><div class="faq-item__icon"></div></div>
+      <div class="faq-item__a"><p>Intrinsic value is simply the spot price minus the exercise price — it ignores time and volatility entirely. Fair value, required under Ind AS 102 and IFRS 2, runs the option through a pricing model and almost always produces a materially different expense.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-item__q"><h3>Which model should we use — Black-Scholes, binomial, or Monte Carlo?</h3><div class="faq-item__icon"></div></div>
+      <div class="faq-item__a"><p>Black-Scholes works for plain-vanilla options with European-style exercise. Binomial lattice handles American-style exercise and changing assumptions over time. Monte Carlo is necessary once a market condition — a share price target, for instance — sits inside the vesting trigger.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-item__q"><h3>Do unlisted private companies need an actuarial valuation for gratuity?</h3><div class="faq-item__icon"></div></div>
+      <div class="faq-item__a"><p>Yes, if you prepare financial statements under Ind AS or IFRS and have employees with more than five years of continuous service. Auditors will ask for an independent actuarial certificate regardless of company size.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-item__q"><h3>How is an ESOP trust different from a direct allotment route?</h3><div class="faq-item__icon"></div></div>
+      <div class="faq-item__a"><p>A trust holds shares centrally and transfers them to employees on exercise, which simplifies cap table management for high-headcount plans. Direct allotment is leaner for smaller plans but means every exercise event touches the company's own share register.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-item__q"><h3>What changes when an Indian subsidiary issues options under a foreign parent's plan?</h3><div class="faq-item__icon"></div></div>
+      <div class="faq-item__a"><p>You pick up FEMA reporting obligations, a Section 17(2) perquisite tax computation at exercise, and typically a Rule 11UA fair market valuation — on top of whatever accounting standard the parent already applies.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-item__q"><h3>How often does the fair value need to be reassessed?</h3><div class="faq-item__icon"></div></div>
+      <div class="faq-item__a"><p>The grant-date fair value is fixed once — it isn't remeasured. What does need annual attention is the expense schedule itself: forfeiture estimates get trued up against actual attrition at every reporting date until the awards vest.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<section class="cta" id="cta">
+  <div class="cta__canvas-wrap"><canvas id="ctaSurface"></canvas></div>
+  <div class="cta__veil"></div>
+  <div class="cta__content">
+    <span class="eyebrow">Let's talk</span>
+    <h2>Bring us the equity question you haven't found a clean answer to yet.</h2>
+    <p>Whether it's a first ESOP pool, a valuation ahead of an audit, or a gratuity liability nobody's looked at properly — start with a conversation, not a proposal template.</p>
+    <div class="cta__actions">
+      <a href="mailto:advisory@veritas-india.com" class="btn btn-magnetic"><span>Email the team</span></a>
+      <a href="#" class="btn btn--ghost btn-magnetic"><span>Book a call</span></a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__brand">
+      <div class="nav__mark"><span class="dot"></span>VERITAS</div>
+      <p>Actuarial and equity compensation advisory for companies that can't afford an approximate answer.</p>
+    </div>
+    <div class="footer__col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">ESOP design &amp; structuring</a></li>
+        <li><a href="#services">Share-based payment valuation</a></li>
+        <li><a href="#services">Employee benefit valuations</a></li>
+        <li><a href="#services">FMV &amp; tax valuations</a></li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#impact">Field notes</a></li>
+        <li><a href="#insights">Insights</a></li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:advisory@veritas-india.com">advisory@veritas-india.com</a></li>
+        <li><a href="tel:+912200000000">+91 22 0000 0000</a></li>
+        <li><a href="#">Mumbai · Bengaluru</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <span>© 2026 Veritas Advisory Services. All rights reserved.</span>
+    <div class="footer__legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------------------------------------------------------
+     HERO: MODEL STATE + BLACK-SCHOLES
+     Shared state read by both the live widget and the Valuation
+     Surface canvas, so dragging a slider visibly reshapes the model.
+     --------------------------------------------------------------- */
+  var heroModel = {
+    vol: 38,       // % volatility
+    rate: 7.1,     // % risk-free rate
+    term: 4.0,     // years expected term
+    touched: false,
+    ripples: [],
+    scenarios: 0
+  };
+
+  function erf(x){
+    var sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    var a1=0.254829592, a2=-0.284496736, a3=1.421413741, a4=-1.453152027, a5=1.061405429, p=0.3275911;
+    var tt = 1/(1+p*x);
+    var y = 1-(((((a5*tt+a4)*tt)+a3)*tt+a2)*tt+a1)*tt*Math.exp(-x*x);
+    return sign*y;
+  }
+  function normCDF(x){ return 0.5*(1+erf(x/Math.sqrt(2))); }
+  function blackScholesCall(S,K,r,sigma,t){
+    if(t<=0 || sigma<=0) return Math.max(S-K,0);
+    var d1 = (Math.log(S/K) + (r + sigma*sigma/2)*t) / (sigma*Math.sqrt(t));
+    var d2 = d1 - sigma*Math.sqrt(t);
+    return S*normCDF(d1) - K*Math.exp(-r*t)*normCDF(d2);
+  }
+  function computeModelValue(){
+    return blackScholesCall(100, 100, heroModel.rate/100, heroModel.vol/100, heroModel.term);
+  }
+
+  /* ---------------------------------------------------------------
+     HERO: VALUATION SURFACE
+     A perspective grid whose height field is built from layered sine
+     waves (a stand-in for a probability / option-value surface). The
+     cursor presses a soft well into the surface as it moves, a click
+     sends out a stress-test ripple, and — on the hero instance only
+     — the field's turbulence responds live to the model sliders.
+     --------------------------------------------------------------- */
+  function makeSurface(canvasId, opts){
+    var canvas = document.getElementById(canvasId);
+    if(!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var W, H, dpr;
+    var mouse = { x: 0.5, y: 0.4, tx: 0.5, ty: 0.4 };
+    var t = 0;
+    var cols = opts.cols || 46;
+    var rows = opts.rows || 26;
+    var lineColor = opts.lineColor || [208,39,23];
+    var darkColor = opts.darkColor || [21,18,15];
+    var bgIsDark = !!opts.dark;
+    var model = opts.model || null;
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    canvas.parentElement.addEventListener('pointermove', function(e){
+      var r = canvas.getBoundingClientRect();
+      mouse.tx = (e.clientX - r.left) / r.width;
+      mouse.ty = (e.clientY - r.top) / r.height;
+    });
+    canvas.parentElement.addEventListener('pointerleave', function(){
+      mouse.tx = 0.5; mouse.ty = 0.38;
+    });
+    if(model){
+      canvas.parentElement.addEventListener('pointerdown', function(e){
+        var r = canvas.getBoundingClientRect();
+        var nx = (e.clientX - r.left) / r.width;
+        var ny = (e.clientY - r.top) / r.height;
+        model.ripples.push({ x:nx, y:ny, t0: performance.now() });
+        if(model.ripples.length > 6) model.ripples.shift();
+        if(typeof model.onScenario === 'function') model.onScenario();
+      });
+    }
+
+    function height(u, v, time){
+      var ampScale = 1, speedScale = 1, wellScale = 1;
+      if(model){
+        ampScale   = 0.55 + (model.vol/100)  * 1.35;
+        speedScale = 0.55 + (model.term/10)  * 1.1;
+        wellScale  = 0.85 + (model.rate/10)  * 1.1;
+      }
+      var tt = time * speedScale;
+      var x = (u - 0.5) * 6.2;
+      var y = (v - 0.5) * 6.2;
+      var h = Math.sin(x*1.15 + tt*0.6) * 0.5
+             + Math.sin(y*0.9 - tt*0.45) * 0.45
+             + Math.sin((x+y)*0.6 + tt*0.3) * 0.35;
+      h *= ampScale;
+
+      var dx = u - mouse.x, dy = v - mouse.y;
+      var d2 = dx*dx + dy*dy;
+      var well = Math.exp(-d2 * 16) * -1.4 * wellScale;
+
+      var rippleSum = 0;
+      if(model && model.ripples.length){
+        var now = performance.now();
+        for(var ri = 0; ri < model.ripples.length; ri++){
+          var rp = model.ripples[ri];
+          var age = (now - rp.t0) / 1000;
+          if(age < 0 || age > 2.1) continue;
+          var rdx = u - rp.x, rdy = v - rp.y;
+          var dist = Math.sqrt(rdx*rdx + rdy*rdy);
+          var radius = age * 1.0;
+          var ringDist = dist - radius;
+          var envelope = Math.exp(-age * 1.3) * Math.exp(-ringDist*ringDist * 55);
+          rippleSum += Math.sin(ringDist * -28) * envelope * 1.7;
+        }
+      }
+      return h * 0.42 + well + rippleSum;
+    }
+
+    function draw(){
+      t += 0.0042;
+      mouse.x += (mouse.tx - mouse.x) * 0.045;
+      mouse.y += (mouse.ty - mouse.y) * 0.045;
+      if(model && model.ripples.length){
+        var nowMs = performance.now();
+        model.ripples = model.ripples.filter(function(rp){ return (nowMs - rp.t0) < 2100; });
+      }
+
+      ctx.clearRect(0,0,W,H);
+
+      var horizon = H * 0.34;
+
+      function project(u, v){
+        var h = height(u, v, t);
+        var py = horizon + v * (H - horizon) * 1.02;
+        var depth = (py - horizon) / (H - horizon);
+        var scale = 0.55 + depth * 0.9;
+        var px = W*0.5 + (u - 0.5) * W * scale;
+        py -= h * 26 * (0.4 + depth*0.8);
+        return [px, py, depth];
+      }
+
+      // Horizontal lines (depth)
+      for(var j = 0; j <= rows; j++){
+        var v = j / rows;
+        ctx.beginPath();
+        for(var i = 0; i <= cols; i++){
+          var u = i / cols;
+          var p = project(u, v);
+          if(i===0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+        }
+        var alpha = 0.05 + Math.pow(v, 1.3) * (bgIsDark ? 0.30 : 0.34);
+        var c = lineColor;
+        ctx.strokeStyle = 'rgba('+c[0]+','+c[1]+','+c[2]+','+alpha.toFixed(3)+')';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      // Vertical lines (sparser, for structure)
+      for(var i2 = 0; i2 <= cols; i2 += 2){
+        var u2 = i2 / cols;
+        ctx.beginPath();
+        for(var j2 = 0; j2 <= rows; j2++){
+          var v2 = j2 / rows;
+          var p2 = project(u2, v2);
+          if(j2===0) ctx.moveTo(p2[0], p2[1]); else ctx.lineTo(p2[0], p2[1]);
+        }
+        var dc = darkColor;
+        var a2 = 0.04 + 0.06;
+        ctx.strokeStyle = 'rgba('+dc[0]+','+dc[1]+','+dc[2]+','+(bgIsDark? 0.10 : a2).toFixed(3)+')';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      if(!reduceMotion) requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  makeSurface('surface', { lineColor:[208,39,23], darkColor:[21,18,15], dark:false, model: heroModel });
+  makeSurface('ctaSurface', { lineColor:[208,39,23], darkColor:[255,255,255], dark:true, rows:20, cols:38 });
+
+  /* ---------------------------------------------------------------
+     HERO: LIVE MODEL WIDGET
+     Three sliders feed a real Black-Scholes readout and the surface
+     above. Idle state drifts gently until the visitor takes hold of
+     the controls themselves — then it's entirely theirs.
+     --------------------------------------------------------------- */
+  (function(){
+    var volSlider = document.getElementById('volSlider');
+    var rateSlider = document.getElementById('rateSlider');
+    var termSlider = document.getElementById('termSlider');
+    var volOut = document.getElementById('volOut');
+    var rateOut = document.getElementById('rateOut');
+    var termOut = document.getElementById('termOut');
+    var valueEl = document.getElementById('modelValue');
+    var valueWrap = document.getElementById('modelValueWrap');
+    if(!volSlider) return;
+
+    function render(){
+      volOut.textContent = heroModel.vol.toFixed(0) + '%';
+      rateOut.textContent = heroModel.rate.toFixed(1) + '%';
+      termOut.textContent = heroModel.term.toFixed(1) + 'y';
+      valueEl.textContent = computeModelValue().toFixed(2);
+    }
+    function bump(){
+      valueWrap.classList.add('is-bump');
+      setTimeout(function(){ valueWrap.classList.remove('is-bump'); }, 220);
+    }
+    function fromSliders(){
+      heroModel.vol = parseFloat(volSlider.value);
+      heroModel.rate = parseFloat(rateSlider.value) / 10;
+      heroModel.term = parseFloat(termSlider.value) / 10;
+      render();
+      bump();
+    }
+    [volSlider, rateSlider, termSlider].forEach(function(s){
+      s.addEventListener('input', function(){
+        heroModel.touched = true;
+        fromSliders();
+      });
+    });
+    render();
+
+    if(!reduceMotion){
+      var idleT = 0;
+      setInterval(function(){
+        if(heroModel.touched) return;
+        idleT += 0.07;
+        heroModel.vol = 38 + Math.sin(idleT) * 4;
+        heroModel.rate = 7.1 + Math.sin(idleT*0.7 + 1.2) * 0.6;
+        heroModel.term = 4.0 + Math.sin(idleT*0.5 + 2) * 0.4;
+        volSlider.value = heroModel.vol;
+        rateSlider.value = heroModel.rate * 10;
+        termSlider.value = heroModel.term * 10;
+        render();
+      }, 260);
+    }
+  })();
+
+  /* ---------------------------------------------------------------
+     HERO: SCENARIO COUNTER
+     Every click on the surface "runs a scenario" — a small reward
+     loop that gives the click-to-ripple interaction a purpose.
+     --------------------------------------------------------------- */
+  (function(){
+    var counterNum = document.getElementById('counterNum');
+    var counter = document.getElementById('heroCounter');
+    if(!counterNum) return;
+    heroModel.onScenario = function(){
+      heroModel.scenarios++;
+      counterNum.textContent = heroModel.scenarios;
+      counter.classList.add('is-bump');
+      setTimeout(function(){ counter.classList.remove('is-bump'); }, 200);
+    };
+  })();
+
+  /* ---------------------------------------------------------------
+     HERO: INSTRUMENT TICKER
+     Cycles the word beside "Currently valuing" in the eyebrow row.
+     --------------------------------------------------------------- */
+  (function(){
+    var el = document.getElementById('tickerWord');
+    if(!el || reduceMotion) return;
+    var words = ['ESOPs','RSUs','SARs','ESPPs','Phantom stock','Sweat equity'];
+    var idx = 0;
+    setInterval(function(){
+      el.classList.add('is-out');
+      setTimeout(function(){
+        idx = (idx + 1) % words.length;
+        el.textContent = words[idx];
+        el.classList.remove('is-out');
+      }, 280);
+    }, 2400);
+  })();
+
+  /* ---------------------------------------------------------------
+     HERO: CUSTOM CURSOR + CLICK HINT
+     Desktop, motion-OK only. Native cursor is left untouched anywhere
+     this fails to initialise.
+     --------------------------------------------------------------- */
+  (function(){
+    var hero = document.getElementById('hero');
+    var cursor = document.getElementById('heroCursor');
+    var hint = document.getElementById('heroClickHint');
+    if(!hero || !cursor || !hint) return;
+    var isFine = window.matchMedia('(pointer: fine)').matches;
+    if(!isFine || reduceMotion) return;
+
+    hero.classList.add('has-custom-cursor');
+    var pos = { x: -100, y: -100 }, target = { x: -100, y: -100 };
+    var hasClicked = false;
+
+    function loop(){
+      pos.x += (target.x - pos.x) * 0.22;
+      pos.y += (target.y - pos.y) * 0.22;
+      cursor.style.transform = 'translate3d('+pos.x+'px,'+pos.y+'px,0) translate(-50%,-50%) rotate(45deg)';
+      hint.style.transform = 'translate3d('+(pos.x+22)+'px,'+(pos.y+22)+'px,0)';
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    hero.addEventListener('pointermove', function(e){
+      target.x = e.clientX; target.y = e.clientY;
+      cursor.classList.add('is-visible');
+    });
+    hero.addEventListener('pointerleave', function(){
+      cursor.classList.remove('is-visible');
+      hint.classList.remove('is-visible');
+    });
+    hero.addEventListener('pointerover', function(e){
+      if(e.target.closest('a, button, input[type="range"]')) cursor.classList.add('is-hover');
+    });
+    hero.addEventListener('pointerout', function(e){
+      if(e.target.closest('a, button, input[type="range"]')) cursor.classList.remove('is-hover');
+    });
+    var canvasWrap = document.querySelector('.hero__canvas-wrap');
+    if(canvasWrap){
+      canvasWrap.addEventListener('pointerover', function(){
+        if(!hasClicked) hint.classList.add('is-visible');
+      });
+      canvasWrap.addEventListener('pointerout', function(){
+        hint.classList.remove('is-visible');
+      });
+      canvasWrap.addEventListener('pointerdown', function(){
+        hasClicked = true;
+        hint.classList.remove('is-visible');
+        cursor.classList.add('is-drag');
+        setTimeout(function(){ cursor.classList.remove('is-drag'); }, 260);
+      });
+    }
+  })();
+
+  /* ---------------------------------------------------------------
+     HERO: FLOATING STAT CARDS — subtle 3D tilt toward the cursor
+     --------------------------------------------------------------- */
+  (function(){
+    if(reduceMotion || !window.matchMedia('(pointer: fine)').matches) return;
+    document.querySelectorAll('.hero__float').forEach(function(card){
+      card.addEventListener('mousemove', function(e){
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = 'perspective(600px) rotateX('+(py*-10)+'deg) rotateY('+(px*10)+'deg) translateZ(6px)';
+      });
+      card.addEventListener('mouseleave', function(){
+        card.style.transform = '';
+      });
+    });
+  })();
+
+  /* ---------------------------------------------------------------
+     3. NAV scroll state
+     --------------------------------------------------------------- */
+  var nav = document.getElementById('nav');
+  function onScroll(){
+    if(window.scrollY > 40) nav.classList.add('is-scrolled');
+    else nav.classList.remove('is-scrolled');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------------------------------------------------------------
+     3b. Mobile menu toggle
+     --------------------------------------------------------------- */
+  var burger = document.getElementById('navBurger');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if(burger && mobileMenu){
+    function closeMobileMenu(){
+      mobileMenu.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Open menu');
+      document.body.style.overflow = '';
+    }
+    function openMobileMenu(){
+      mobileMenu.classList.add('is-open');
+      burger.setAttribute('aria-expanded', 'true');
+      burger.setAttribute('aria-label', 'Close menu');
+      document.body.style.overflow = 'hidden';
+    }
+    burger.addEventListener('click', function(){
+      if(mobileMenu.classList.contains('is-open')) closeMobileMenu();
+      else openMobileMenu();
+    });
+    mobileMenu.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', closeMobileMenu);
+    });
+    window.addEventListener('resize', function(){
+      if(window.innerWidth > 880) closeMobileMenu();
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     4. Scroll reveal
+     --------------------------------------------------------------- */
+  var revealEls = document.querySelectorAll('.reveal, .service-card, .case-card, .memo-row, .tl-step, .why-row');
+  revealEls.forEach(function(el){ el.classList.add('reveal'); });
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('is-visible'); });
+  }
+
+  /* ---------------------------------------------------------------
+     5. Magnetic buttons
+     --------------------------------------------------------------- */
+  if(!reduceMotion && window.matchMedia('(pointer: fine)').matches){
+    document.querySelectorAll('.btn-magnetic').forEach(function(btn){
+      btn.addEventListener('mousemove', function(e){
+        var r = btn.getBoundingClientRect();
+        var x = e.clientX - r.left - r.width/2;
+        var y = e.clientY - r.top - r.height/2;
+        btn.style.transform = 'translate(' + (x*0.28) + 'px,' + (y*0.5) + 'px)';
+      });
+      btn.addEventListener('mouseleave', function(){ btn.style.transform = 'translate(0,0)'; });
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     6. Count-up stats (hero floats + metrics row)
+     --------------------------------------------------------------- */
+  function animateCount(el, target, duration, isFloat){
+    var start = null;
+    var from = 0;
+    function step(ts){
+      if(!start) start = ts;
+      var progress = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var val = Math.round(from + (target - from) * eased);
+      el.textContent = val.toLocaleString('en-IN') + (el.dataset.suffix || '');
+      if(progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var countEls = document.querySelectorAll('[data-count]');
+  if('IntersectionObserver' in window){
+    var countIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var el = entry.target;
+          var target = parseInt(el.dataset.count, 10);
+          el.dataset.suffix = el.textContent.replace(/[0-9,]/g,'');
+          animateCount(el, target, 1400);
+          countIO.unobserve(el);
+        }
+      });
+    }, { threshold: 0.4 });
+    countEls.forEach(function(el){ countIO.observe(el); });
+  }
+
+  /* ---------------------------------------------------------------
+     7. Process timeline scroll progress
+     --------------------------------------------------------------- */
+  (function(){
+    var timeline = document.getElementById('timeline');
+    var fill = document.getElementById('railFill');
+    var steps = document.querySelectorAll('.tl-step');
+    if(!timeline || !fill) return;
+    function update(){
+      var r = timeline.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var total = r.height + vh * 0.5;
+      var passed = vh * 0.8 - r.top;
+      var pct = Math.max(0, Math.min(1, passed / total));
+      fill.style.width = (pct * 100) + '%';
+      var activeIndex = Math.floor(pct * steps.length);
+      steps.forEach(function(s, i){
+        s.classList.toggle('is-active', i <= activeIndex && pct > 0.02);
+      });
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
+  /* ---------------------------------------------------------------
+     8. Why-list accordion (single open)
+     --------------------------------------------------------------- */
+  document.querySelectorAll('.why-row').forEach(function(row){
+    row.addEventListener('click', function(){
+      var isOpen = row.classList.contains('is-open');
+      document.querySelectorAll('.why-row').forEach(function(r){ r.classList.remove('is-open'); });
+      if(!isOpen) row.classList.add('is-open');
+    });
+  });
+  var firstWhy = document.querySelector('.why-row');
+  if(firstWhy) firstWhy.classList.add('is-open');
+
+  /* ---------------------------------------------------------------
+     9. FAQ accordion (single open)
+     --------------------------------------------------------------- */
+  document.querySelectorAll('.faq-item__q').forEach(function(q){
+    q.addEventListener('click', function(){
+      var item = q.parentElement;
+      var isOpen = item.classList.contains('is-open');
+      document.querySelectorAll('.faq-item').forEach(function(f){ f.classList.remove('is-open'); });
+      if(!isOpen) item.classList.add('is-open');
+    });
+  });
+
+  /* ---------------------------------------------------------------
+     10. Case study carousel nav
+     --------------------------------------------------------------- */
+  (function(){
+    var track = document.getElementById('caseTrack');
+    var left = document.getElementById('caseLeft');
+    var right = document.getElementById('caseRight');
+    if(!track) return;
+    function scrollByCard(dir){
+      var card = track.querySelector('.case-card');
+      var amount = card ? card.getBoundingClientRect().width + 24 : 320;
+      track.scrollBy({ left: dir * amount, behavior: 'smooth' });
+    }
+    left.addEventListener('click', function(){ scrollByCard(-1); });
+    right.addEventListener('click', function(){ scrollByCard(1); });
+  })();
+
+})();
+</script>
+
+</body>
+
+
+
+
+
+
+
+
+
+
+
+
+</html>
